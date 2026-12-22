@@ -1,0 +1,64 @@
+services:
+  web:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !override
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+
+  orders_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !reset []
+
+  inventory_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !reset []
+
+  payment_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !reset []
+
+  notifications_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !reset []
+
+  billing_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !reset []
+
+  shipping_worker:
+    image: ecommerce-backend:1.0.2
+    build: !reset null
+    pull_policy: never
+    volumes: !override
+      - media_volume:/app/media
+
+  celery_worker:
+    image: ecommerce-backend:1.0.2
+    pull_policy: never
+
+  frontend:
+    image: ecommerce-frontend:1.0.0
+    build: !reset null
+    pull_policy: never
+
+  adminpanel:
+    image: ecommerce-adminpanel:1.0.0
+    build: !reset null
+    pull_policy: never
+
+  gateway:
+    image: ecommerce-gateway:1.0.0
+    build: !reset null
+    pull_policy: never

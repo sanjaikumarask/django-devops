@@ -1,0 +1,67 @@
+x-app-security: &app-security
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  web:
+    <<: *app-security
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  orders_worker:
+    <<: *app-security
+
+  inventory_worker:
+    <<: *app-security
+
+  payment_worker:
+    <<: *app-security
+
+  notifications_worker:
+    <<: *app-security
+
+  billing_worker:
+    <<: *app-security
+
+  shipping_worker:
+    <<: *app-security
+    profiles:
+      - jobs
+
+  celery_worker:
+    <<: *app-security
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'celery -A core inspect ping -d "celery@$$HOSTNAME" --timeout=5 | grep -q pong'
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    <<: *app-security
+
+  adminpanel:
+    <<: *app-security
+
+  gateway:
+    <<: *app-security
+    ports: !override
+      - "127.0.0.1:80:8080"
+    volumes: !override
+      - static_volume:/app/staticfiles:ro
+      - media_volume:/app/media:ro
+
+  redpanda:
+    ports: !reset []
+
+  minio:
+    ports: !override
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"

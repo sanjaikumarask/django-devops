@@ -8,9 +8,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # CORE
 # ===================================================
 SECRET_KEY = config("SECRET_KEY", default="dev-secret-key")
-DEBUG = config("DEBUG", default=True, cast=bool)
+DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    value.strip()
+    for value in config(
+        "ALLOWED_HOSTS",
+        default="localhost,127.0.0.1"
+    ).split(",")
+    if value.strip()
+]
 
 
 SITE_ID = 1
@@ -73,7 +80,7 @@ INSTALLED_APPS = [
 
     "django_extensions",
 
-      
+
 ]
 
 # settings.py
@@ -316,13 +323,19 @@ SIMPLE_JWT = {
 # ===================================================
 # CORS / CSRF (FIXED CORRECTLY)
 # ===================================================
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = config(
+    "CORS_ALLOW_ALL_ORIGINS",
+    default=False,
+    cast=bool
+)
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "https://localhost:3000",
-    "http://localhost:3001",
-    "https://localhost:3001",
+    value.strip()
+    for value in config(
+        "CORS_ALLOWED_ORIGINS",
+        default="http://localhost,http://127.0.0.1"
+    ).split(",")
+    if value.strip()
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -349,14 +362,12 @@ CORS_ALLOW_METHODS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost",
-    "https://localhost",
-    "http://localhost:3000",
-    "https://localhost:3000",
-    "http://localhost:3001",
-    "https://localhost:3001",
-    "http://192.169.1.137:8000",
-    "http://192.169.1.137",
+    value.strip()
+    for value in config(
+        "CSRF_TRUSTED_ORIGINS",
+        default="http://localhost,http://127.0.0.1"
+    ).split(",")
+    if value.strip()
 ]
 
 # ===================================================
@@ -439,7 +450,7 @@ GOOGLE_REDIRECT_URI = config(
 # PROXY / HTTPS
 # ===================================================
 PASSWORD_RESET_CONFIRM_URL = "api/password-reset/confirm/{{uid}}/{{token}}/"
-USE_X_FORWARDED_HOST = True
+USE_X_FORWARDED_HOST = False
 
 ALLOWED_REDIRECT_HOSTS = ["stylehub"]
 
@@ -497,3 +508,42 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
 
+
+
+# DEVOPS ENVIRONMENT SECURITY SETTINGS
+
+SECURE_SSL_REDIRECT = config(
+    "SECURE_SSL_REDIRECT",
+    default=False,
+    cast=bool
+)
+
+SESSION_COOKIE_SECURE = config(
+    "SESSION_COOKIE_SECURE",
+    default=False,
+    cast=bool
+)
+
+CSRF_COOKIE_SECURE = config(
+    "CSRF_COOKIE_SECURE",
+    default=False,
+    cast=bool
+)
+
+SECURE_HSTS_SECONDS = config(
+    "SECURE_HSTS_SECONDS",
+    default=0,
+    cast=int
+)
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = config(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS",
+    default=False,
+    cast=bool
+)
+
+SECURE_HSTS_PRELOAD = config(
+    "SECURE_HSTS_PRELOAD",
+    default=False,
+    cast=bool
+)

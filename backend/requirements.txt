@@ -1,6 +1,6 @@
 django-jazzmin
-Django==5.0
-djangorestframework
+Django==5.2.20
+djangorestframework==3.18.3
 redis
 kafka-python
 psycopg2-binary
@@ -11,12 +11,12 @@ channels>=4.0
 channels-redis
 djangorestframework-simplejwt
 django-cors-headers
-Pillow==12.0.0
+Pillow==13.0.0
 # Websockets / ASGI
 channels==4.0.0
 channels-redis==4.0.0
 daphne==4.0.0
-asgiref==3.8.0
+asgiref>=3.8.1,<4
 razorpay
 reportlab
 django-extensions

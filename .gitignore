@@ -76,3 +76,17 @@ react-scripts
 
 backend/invoices/
 backend/products/
+
+# DevOps local artifacts
+*.backup.*
+*.dump
+*.dump.sha256
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform/
+/error.html
+/security-reports/
+/database-backups/
+/rollback-drills/

@@ -1,0 +1,29 @@
+services:
+  celery_worker:
+    image: django-web:latest
+    restart: unless-stopped
+
+    env_file:
+      - .env.production
+
+    environment:
+      MODE: worker
+      DJANGO_SETTINGS_MODULE: core.settings
+      CELERY_BROKER_URL: redis://redis:6379/0
+      SHIPPING_MODE: MOCK
+
+    command:
+      - "--pool=solo"
+      - "--concurrency=1"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    networks:
+      - backend
+
+    mem_limit: 384m
+    cpus: 0.5
