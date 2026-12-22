@@ -1,0 +1,20 @@
+# Ignore Python cache
+**/__pycache__/
+**/*.pyc
+
+# Ignore Git
+.git/
+.gitignore
+
+# Ignore Node modules
+**/node_modules/
+
+# Ignore local editor configs
+.vscode/
+.idea/
+
+# Ignore environment files
+**/.env
+
+# Ignore build logs
+buildlog.txt

@@ -1,0 +1,125 @@
+.product-card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #111;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ======================
+   HOVER (ONLY IN STOCK)
+====================== */
+.product-card:not(.out):hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.product-card a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ======================
+   IMAGE
+====================== */
+.product-image-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f3f4f6;
+  overflow: hidden;
+  display: block;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+/* OUT OF STOCK IMAGE */
+.product-card.out .product-image {
+  filter: grayscale(1) brightness(0.9);
+}
+
+/* ======================
+   TEXT
+====================== */
+.product-info {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.product-info h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.product-info .category {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.product-info .price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+/* ======================
+   STOCK LABEL
+====================== */
+.stock {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stock.green {
+  color: #16a34a;
+}
+
+.stock.red {
+  color: #dc2626;
+}
+
+/* ======================
+   BUTTON
+====================== */
+.add-btn {
+  margin: 10px 14px 14px;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.add-btn:hover:not(:disabled) {
+  background: #1e4fd8;
+}
+
+/* DISABLED BUTTON */
+.add-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+/* ======================
+   OUT OF STOCK CARD
+====================== */
+.product-card.out {
+  opacity: 0.65;
+}

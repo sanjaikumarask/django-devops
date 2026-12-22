@@ -1,0 +1,200 @@
+/* ============================
+   ✅ FULLSCREEN ROOT (CRITICAL FIX)
+============================ */
+.auth-root {
+  position: fixed;              /* ✅ ISOLATES FROM HOMEPAGE */
+  inset: 0;                      /* top:0 left:0 right:0 bottom:0 */
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #4f6ef7, #6d28d9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;                 /* ✅ ABOVE HEADER & FOOTER */
+  overflow: hidden;
+}
+
+/* ============================
+   CARD
+============================ */
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: white;
+  border-radius: 18px;
+  padding: 36px 32px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+}
+
+/* ============================
+   BRAND
+============================ */
+.auth-brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.auth-brand h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.auth-brand p {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* ============================
+   FORM
+============================ */
+.auth-form {
+  width: 100%;
+}
+
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #4f6ef7;
+  box-shadow: 0 0 0 3px rgba(79,110,247,0.15);
+}
+
+.auth-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #4f6ef7;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-btn:hover {
+  background: #3a57d7;
+}
+
+.auth-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ============================
+   ERROR
+============================ */
+.auth-error {
+  margin-top: 14px;
+  color: #dc2626;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ============================
+   DIVIDER
+============================ */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  margin: 26px 0;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.auth-divider span {
+  padding: 0 12px;
+}
+
+/* ============================
+   SOCIAL LOGIN
+============================ */
+.social-login a {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 12px;
+  color: white;
+  transition: 0.2s;
+}
+
+.google-btn {
+  background: #db4437;
+}
+
+.google-btn:hover {
+  background: #c1351d;
+}
+
+.facebook-btn {
+  background: #1877f2;
+}
+
+.facebook-btn:hover {
+  background: #0f5ec4;
+}
+
+/* ============================
+   FOOTER LINKS
+============================ */
+.auth-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.auth-footer a {
+  color: #4f6ef7;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ============================
+   TRUST
+============================ */
+.auth-trust {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}

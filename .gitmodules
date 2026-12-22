@@ -1,0 +1,3 @@
+[submodule "mobile-rn"]
+	path = mobile-rn
+	url = https://github.com/Wentrite/multivendor-rn

@@ -1,0 +1,7 @@
+pytest
+pytest-django
+pytest-cov
+factory-boy
+responses==0.25.0
+pytest-mock
+

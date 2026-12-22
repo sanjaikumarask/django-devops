@@ -1,0 +1,78 @@
+# =====================
+# Python / Django
+# =====================
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+!.env.production.example
+venv/
+env/
+backend/env/
+backend/env/**
+db.sqlite3
+media/
+staticfiles/
+
+# =====================
+# Terraform
+# =====================
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.expo/
+android/
+mobile-client.tar.gz
+mobile-client/yay/
+
+# =====================
+# Node / Frontend
+# =====================
+node_modules/
+node_modules/**
+frontend/node_modules/
+frontend/node_modules/**
+dist/
+build/
+
+# =====================
+# Docker / Infra
+# =====================
+minio-data/
+minio-data/**
+*.pem
+*.key
+
+# =====================
+# Test / Build junk
+# =====================
+.pytest_cache/
+coverage/
+htmlcov/
+
+# =====================
+# OS / IDE
+# =====================
+.DS_Store
+.idea/
+.vscode/
+
+# =====================
+# Logs & random junk (from your repo)
+# =====================
+*.log
+buildlog.txt
+writing
+exporting
+naming
+pytest
+react-scripts
+11.6.4
+=
+
+backend/invoices/
+backend/products/

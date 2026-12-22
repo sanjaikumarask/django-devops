@@ -1,0 +1,124 @@
+.home-page {
+  width: 100%;
+  background: #f6f7fb;
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  margin-top: 24px !important;
+  padding: 64px 32px !important;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.25);
+}
+
+.hero-content {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.hero-content h1 {
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.hero-content p {
+  font-size: 18px;
+  opacity: 0.92;
+  margin-bottom: 26px;
+}
+
+.hero-btn {
+  display: inline-block;
+  background: #ffffff;
+  color: #4f46e5;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.carousel-section {
+  margin-top: 40px;
+}
+
+/* ✅ HOME PAGE SECTIONS ONLY */
+.home-page section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+/* SECTION HEADER */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.section-header h2 {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.view-all {
+  color: #4f6ef7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ✅✅✅ HOME GRID — RENAMED TO PREVENT COLLISION */
+.home-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 28px;
+}
+
+/* CATEGORIES */
+.categories {
+  background: white;
+  border-top: 1px solid #e5e7eb;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.category-card {
+  background: #f9fafb;
+  padding: 32px;
+  border-radius: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: #111;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+}
+
+.category-card h3 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.category-card p {
+  font-size: 14px;
+  color: #666;
+}

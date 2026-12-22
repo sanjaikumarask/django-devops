@@ -1,0 +1,37 @@
+# Node
+node_modules
+npm-debug.log
+yarn-error.log
+.pnpm-store
+.next
+dist
+build
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+
+# Git
+.git
+.gitignore
+
+# OS
+.DS_Store
+
+
+
+
+
+**
+!apps/
+!core/
+!templates/
+!manage.py
+!docker-entrypoint.sh
+!requirements.txt
+# Exclude tests from production image
+apps/**/tests/

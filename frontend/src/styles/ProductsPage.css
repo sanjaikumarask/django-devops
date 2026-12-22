@@ -1,0 +1,47 @@
+/* ✅ FORCE PRODUCTS PAGE TO LOOK DIFFERENT FROM HOME */
+.products-page {
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 4rem 2rem;
+  border-top: 2px solid #e5e7eb;
+}
+
+/* ✅ HEADER SHOULD NOT LOOK LIKE HOME HERO */
+.products-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.products-header p {
+  color: #666;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+/* ✅ FILTER BAR STYLING */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.search-input,
+.category-select,
+.sort-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* ✅ PRODUCT GRID */
+.products-grid {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+}
+
+/* ✅ REMOVE DUPLICATE PRODUCT-CARD STYLING */
+/* Keep product-card styles ONLY in ProductCard.css */
