@@ -102,5 +102,9 @@ def payment_success(order_with_two_vendors):
     return mark_payment_success(
         order_id=order_with_two_vendors.id,
         gateway="razorpay",
-        payload=payload,
+        gateway_payment_id=payload["payment_id"],
+        gateway_order_id=payload["order_id"],
+        method=payload["method"],
+        payer_email=payload["email"],
+        raw_payload=payload,
     )

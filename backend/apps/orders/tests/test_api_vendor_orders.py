@@ -69,7 +69,11 @@ def test_vendor_cannot_update_other_vendor_order(
 
 
 @pytest.mark.django_db
-def test_vendor_valid_status_transitions(api_client, vendor_user):
+def test_vendor_valid_status_transitions(
+    api_client, vendor_user, mocker
+):
+    mocker.patch("apps.notifications.utils.get_producer")
+    mocker.patch("apps.common.kafka_client.get_producer")
     api_client.force_authenticate(user=vendor_user)
 
     order = Order.objects.create()

@@ -15,13 +15,21 @@ def test_payment_success_idempotent(order_with_two_vendors):
     p1 = mark_payment_success(
         order_id=order_with_two_vendors.id,
         gateway="razorpay",
-        payload=payload,
+        gateway_payment_id=payload["payment_id"],
+        gateway_order_id=payload["order_id"],
+        method=payload["method"],
+        payer_email=payload["email"],
+        raw_payload=payload,
     )
 
     p2 = mark_payment_success(
         order_id=order_with_two_vendors.id,
         gateway="razorpay",
-        payload=payload,
+        gateway_payment_id=payload["payment_id"],
+        gateway_order_id=payload["order_id"],
+        method=payload["method"],
+        payer_email=payload["email"],
+        raw_payload=payload,
     )
 
     assert p1.id == p2.id

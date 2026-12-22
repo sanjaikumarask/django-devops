@@ -1,0 +1,32 @@
+ARG BASE_IMAGE=ecommerce-backend:1.0.2
+
+FROM ${BASE_IMAGE}
+
+USER root
+
+WORKDIR /app
+
+COPY requirements-dev.txt /tmp/requirements-dev.txt
+
+RUN python -m pip freeze --all > /tmp/runtime-constraints.txt \
+    && python -m pip install \
+        --no-cache-dir \
+        --constraint /tmp/runtime-constraints.txt \
+        -r /tmp/requirements-dev.txt \
+    && python -m pip check
+
+COPY --chown=appuser:appuser apps/ /app/apps/
+COPY --chown=appuser:appuser core/ /app/core/
+COPY --chown=appuser:appuser templates/ /app/templates/
+COPY --chown=appuser:appuser conftest.py /app/conftest.py
+COPY --chown=appuser:appuser pytest.ini /app/pytest.ini
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+COPY --chown=appuser:appuser .coveragerc /app/.coveragerc
+USER appuser
+
+ENTRYPOINT ["python", "-m", "pytest"]
+
+CMD ["apps", "-q"]

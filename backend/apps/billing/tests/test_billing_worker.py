@@ -113,13 +113,6 @@ def test_run_billing_worker_full_flow(mocker):
     )
     publish_mock = mocker.patch("apps.billing.worker.publish")
     mocker.patch("apps.billing.worker.push_order_update")
-    mocker.patch(
-        "apps.billing.worker.generate_invoice_pdf",
-        return_value=os.path.join(
-            settings.MEDIA_ROOT,
-            "invoices/INV.pdf",
-        ),
-    )
 
     run_billing_worker()
     order.refresh_from_db()

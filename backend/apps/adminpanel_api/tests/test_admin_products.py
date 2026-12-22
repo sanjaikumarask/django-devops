@@ -4,10 +4,15 @@ from django.urls import reverse
 @pytest.mark.django_db
 def test_admin_product_list(auth_admin_client, product):
     res = auth_admin_client.get(
-        reverse("adminpanel:admin-products")
+        reverse("admin-products-list")
     )
     assert res.status_code == 200
-    assert len(res.data) >= 1
+    products = (
+        res.data["results"]
+        if isinstance(res.data, dict)
+        else res.data
+    )
+    assert any(item["id"] == product.id for item in products)
 
 
 @pytest.mark.django_db

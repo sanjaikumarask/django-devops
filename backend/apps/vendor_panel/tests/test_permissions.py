@@ -23,3 +23,23 @@ def test_is_vendor_user_false(db):
     perm = IsVendorUser()
     req = type("Req", (), {"user": user})
     assert not perm.has_permission(req, None)
+
+
+@pytest.mark.django_db
+def test_unapproved_vendor_is_denied(vendor_user):
+    vendor_user.vendor.is_approved = False
+    vendor_user.vendor.save(update_fields=["is_approved"])
+
+    req = type("Req", (), {"user": vendor_user})
+
+    assert not IsVendorUser().has_permission(req, None)
+
+
+@pytest.mark.django_db
+def test_inactive_vendor_is_denied(vendor_user):
+    vendor_user.vendor.is_active = False
+    vendor_user.vendor.save(update_fields=["is_active"])
+
+    req = type("Req", (), {"user": vendor_user})
+
+    assert not IsVendorUser().has_permission(req, None)

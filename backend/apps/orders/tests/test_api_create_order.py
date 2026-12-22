@@ -33,6 +33,9 @@ def test_create_order_success(mocker, api_client):
     mocker.patch(
         "apps.common.kafka_client.get_producer"
     )
+    mocker.patch(
+        "apps.notifications.utils.get_producer"
+    )
 
     response = api_client.post(
         "/api/orders/create/",
@@ -100,6 +103,10 @@ def test_kafka_failure_does_not_fail_checkout(
 
     mocker.patch(
         "apps.common.kafka_client.get_producer",
+        return_value=producer,
+    )
+    mocker.patch(
+        "apps.notifications.utils.get_producer",
         return_value=producer,
     )
 

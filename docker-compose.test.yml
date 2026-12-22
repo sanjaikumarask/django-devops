@@ -1,0 +1,107 @@
+services:
+
+  test-db:
+    image: postgres:15-alpine
+    pull_policy: never
+
+    environment:
+      POSTGRES_DB: ecommerce_test
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_only_password
+
+    tmpfs:
+      - /var/lib/postgresql/data:size=256m
+
+    networks:
+      - test-network
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U test_user -d ecommerce_test
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+    mem_limit: 384m
+    cpus: 0.75
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: "no"
+
+  test-redis:
+    image: redis:7-alpine
+    pull_policy: never
+
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 32mb
+
+    networks:
+      - test-network
+
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    mem_limit: 96m
+    cpus: 0.25
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: "no"
+
+  tests:
+    image: ${TEST_IMAGE:-ecommerce-backend-test:1.0.2}
+    pull_policy: never
+
+    env_file:
+      - ${TEST_ENV_FILE:?TEST_ENV_FILE is required}
+
+    environment:
+      DEVOPS_TEST_MODE: "1"
+      DJANGO_SETTINGS_MODULE: core.settings_test
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+
+    depends_on:
+      test-db:
+        condition: service_healthy
+      test-redis:
+        condition: service_healthy
+
+    networks:
+      - test-network
+
+    command:
+      - apps
+      - --ds=core.settings_test
+      - -p
+      - no:cacheprovider
+      - -q
+
+    mem_limit: 512m
+    cpus: 1
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: "no"
+
+networks:
+  test-network:
+    driver: bridge
+    internal: true

@@ -67,5 +67,5 @@ def test_facebook_callback_success(client, settings, monkeypatch):
     )
 
     assert response.status_code == 302
-    assert "access=" in response.url
-    assert "refresh=" in response.url
+    assert "access=" in response["Location"]
+    assert "refresh=" in response["Location"]

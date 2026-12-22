@@ -12,7 +12,12 @@ def test_public_can_list_products(api_client, product):
 
     resp = api_client.get("/api/products/")
     assert resp.status_code == 200
-    assert isinstance(resp.data, list)
+    assert isinstance(resp.data, dict)
+    assert isinstance(resp.data["results"], list)
+    assert any(
+        item["id"] == product.id
+        for item in resp.data["results"]
+    )
 
 
 @pytest.mark.django_db

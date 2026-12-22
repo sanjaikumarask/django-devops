@@ -24,6 +24,8 @@ def vendor_user(db):
     vendor = Vendor.objects.create(
         owner=user,
         name="Test Vendor",
+        is_active=True,
+        is_approved=True,
     )
 
     # Runtime expects request.user.vendor

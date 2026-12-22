@@ -29,7 +29,7 @@ def test_google_callback_success(client, settings, monkeypatch):
     )
 
     monkeypatch.setattr(
-        "apps.accounts.views_oauth.jwt.decode",
+        "google.oauth2.id_token.verify_oauth2_token",
         lambda *args, **kwargs: {
             "email": "google@example.com",
             "sub": "google-sub-123",
@@ -43,7 +43,7 @@ def test_google_callback_success(client, settings, monkeypatch):
     )
 
     assert response.status_code == 302
-    assert "access=" in response.url
+    assert "access=" in response["Location"]
 
     user = User.objects.get(email="google@example.com")
     profile = SocialProfile.objects.get(user=user)

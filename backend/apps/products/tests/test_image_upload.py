@@ -4,14 +4,14 @@ from django.urls import reverse
 
 
 def generate_png():
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00\x90wS\xde"
-        b"\x00\x00\x00\nIDATx\xdac`\x00\x00\x00\x02\x00\x01"
-        b"\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82"
+    from io import BytesIO
+    from PIL import Image
+
+    buffer = BytesIO()
+    Image.new("RGB", (100, 100), "white").save(
+        buffer, format="PNG"
     )
+    return buffer.getvalue()
 
 
 @pytest.mark.django_db
@@ -39,5 +39,5 @@ def test_admin_image_upload(api_client, admin_user, vendor_user):
         format="multipart",
     )
 
-    assert resp.status_code in (200, 201)
+    assert resp.status_code in (200, 201), resp.data
     assert resp.data["sku"] == "IMG-1"
