@@ -111,7 +111,7 @@ assert repositories == expected
 assert len(release_tags) == 1
 assert set(report["images"]) == image_names
 
-print("Four approved release images: PASS")
+print("Four Trivy-validated candidate images: PASS")
 PY
 
 echo "===== VERIFY ALL LOCAL IMAGE IDENTITIES ====="
@@ -174,7 +174,7 @@ while IFS=$'\t' read -r IMAGE EXPECTED_ID; do
 
     docker tag "$EXPECTED_ID" "$REMOTE_IMAGE"
 
-    docker push "$REMOTE_IMAGE" 2>&1 |
+    docker push --platform linux/amd64 "$REMOTE_IMAGE" 2>&1 |
         tee "$REPORT_DIR/$REPO-push.log"
 
     aws ecr describe-images \
@@ -220,7 +220,14 @@ assert tag in description[0]["imageTags"]
 manifest_text = remote["imageManifest"]
 manifest = json.loads(manifest_text)
 
-assert manifest["config"]["digest"] == expected_id
+if manifest.get("mediaType") not in {
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+}:
+    raise RuntimeError("Expected a single-platform image manifest")
+
+if manifest["config"]["digest"] != expected_id:
+    raise RuntimeError("Published image configuration digest mismatch")
 
 calculated = "sha256:" + hashlib.sha256(
     manifest_text.encode()
@@ -254,7 +261,7 @@ echo "SUCCESS" > "$REPORT_DIR/status.txt"
 
 echo
 echo "========================================"
-echo "ECR RELEASE PUBLISHING: SUCCESS"
+echo "ECR CANDIDATE PUBLISHING: SUCCESS"
 echo "========================================"
 
 cat "$REMOTE_MANIFEST"
@@ -265,7 +272,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
         echo "## Amazon ECR Release"
         echo ""
         echo "- OIDC authentication: PASS"
-        echo "- Four security-approved images published"
+        echo "- Four candidate images published; ECR approval pending"
         echo "- Remote image identities verified"
         echo "- Immutable release tags"
         echo "- Permanent AWS access keys: NONE"

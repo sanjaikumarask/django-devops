@@ -31,39 +31,9 @@ KAFKA_PORT=${KAFKA_PORT:-9092}
 export DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE:-core.settings}
 
 ############################################
-# WAIT FOR POSTGRES
+# BOUNDED DEPENDENCY READINESS
 ############################################
-echo "[entrypoint] ⏳ Waiting for Postgres..."
-until PGPASSWORD=$POSTGRES_PASSWORD \
-  psql -h "$POSTGRES_HOST" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c '\q' >/dev/null 2>&1; do
-  sleep 1
-done
-echo "[entrypoint] ✅ Postgres ready"
-
-############################################
-# WAIT FOR REDIS
-############################################
-echo "[entrypoint] ⏳ Waiting for Redis..."
-until redis-cli -h "$REDIS_HOST" ping >/dev/null 2>&1; do
-  sleep 1
-done
-echo "[entrypoint] ✅ Redis ready"
-
-############################################
-# WAIT FOR KAFKA (WORKERS ONLY)
-############################################
-if [ "$MODE" != "web" ] && [ "$MODE" != "test" ]; then
-  echo "[entrypoint] ⏳ Waiting for Kafka..."
-  if command -v nc >/dev/null 2>&1; then
-    until nc -z "$KAFKA_HOST" "$KAFKA_PORT"; do
-      echo "[entrypoint] Kafka not ready → retrying..."
-      sleep 2
-    done
-  fi
-  echo "[entrypoint] ✅ Kafka ready"
-else
-  echo "[entrypoint] ⚠️ Kafka check skipped for MODE=$MODE"
-fi
+python -m core.readiness --mode "$MODE"
 
 ############################################
 # EXECUTION MODES
