@@ -1,0 +1,81 @@
+name: AWS OIDC Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-aws:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Authenticate AWS using OIDC
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: github-oidc-verification
+          role-duration-seconds: 900
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+
+      - name: Verify temporary AWS identity
+        env:
+          EXPECTED_ACCOUNT: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_PAGER: ""
+        run: |
+          set -Eeuo pipefail
+
+          ACCOUNT="$(aws sts get-caller-identity             --query Account --output text)"
+
+          ARN="$(aws sts get-caller-identity             --query Arn --output text)"
+
+          test "$ACCOUNT" = "$EXPECTED_ACCOUNT"
+
+          case "$ARN" in
+            arn:aws:sts::*:assumed-role/GitHubActionsECRPublishRole/*)
+              echo "Expected IAM role: PASS"
+              ;;
+            *)
+              echo "Unexpected IAM role"
+              exit 1
+              ;;
+          esac
+
+          echo "Temporary AWS authentication: PASS"
+
+      - name: Verify approved ECR repositories
+        env:
+          AWS_PAGER: ""
+        run: |
+          set -Eeuo pipefail
+
+          for REPO in             ecommerce-backend             ecommerce-frontend             ecommerce-adminpanel             ecommerce-gateway; do
+
+            aws ecr describe-repositories               --repository-names "$REPO"               --query 'repositories[0].repositoryName'               --output text
+
+          done
+
+          aws ecr get-login-password >/dev/null
+
+          echo "ECR authorization: PASS"
+
+      - name: Publish verification summary
+        run: |
+          {
+            echo "## AWS OIDC Verification"
+            echo ""
+            echo "- Temporary AWS authentication: PASS"
+            echo "- Expected IAM role: PASS"
+            echo "- Four ECR repositories: PASS"
+            echo "- ECR authorization: PASS"
+            echo "- Permanent access keys: NONE"
+            echo "- Docker images uploaded: NONE"
+          } >> "$GITHUB_STEP_SUMMARY"
