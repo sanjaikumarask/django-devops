@@ -30,6 +30,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install ShellCheck
@@ -50,6 +51,7 @@ jobs:
 
       - name: Check commit whitespace
         run: |
+          test "$(git rev-parse --is-shallow-repository)" = "false"
           git show --format= --check HEAD
 
   secret-scan:
