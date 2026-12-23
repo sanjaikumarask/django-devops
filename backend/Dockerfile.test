@@ -8,6 +8,10 @@ WORKDIR /app
 
 COPY requirements-dev.txt /tmp/requirements-dev.txt
 
+# Bootstrap pip only in the dedicated test image.
+RUN python -m ensurepip --upgrade \
+    && python -m pip install --no-cache-dir --upgrade pip
+
 RUN python -m pip freeze --all > /tmp/runtime-constraints.txt \
     && python -m pip install \
         --no-cache-dir \

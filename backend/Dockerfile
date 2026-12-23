@@ -50,6 +50,13 @@ RUN chmod +x /app/docker-entrypoint.sh \
     && mkdir -p /app/staticfiles /app/media /app/celery-data \
     && chown -R appuser:appuser /app/staticfiles /app/media /app/celery-data
 
+# DevSecOps: remove unnecessary production packaging tools.
+RUN /opt/venv/bin/python -m pip check \
+    && /opt/venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip \
+    && /opt/venv/bin/python -c "import importlib.util; assert importlib.util.find_spec('pip') is None" \
+    && /usr/local/bin/python -c "import importlib.util; assert importlib.util.find_spec('pip') is None"
+
 USER appuser
 
 EXPOSE 8000

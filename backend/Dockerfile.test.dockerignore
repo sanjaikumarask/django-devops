@@ -1,5 +1,5 @@
+# Default deny: include test source and configuration
 **
-
 !apps/
 !apps/**
 !core/
@@ -9,20 +9,37 @@
 !requirements-dev.txt
 !conftest.py
 !pytest.ini
+!.coveragerc
 
+# Sensitive files and local development artifacts
 **/.env
 **/.env.*
 **/.git
 **/.git/**
+**/.ssh
+**/.ssh/**
+**/.aws
+**/.aws/**
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa
+**/id_ed25519
+**/*.dump
+**/*.sqlite3
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/.terraform
+**/.terraform/**
+**/*.log
+**/.DS_Store
 **/__pycache__
 **/__pycache__/**
 **/*.pyc
 **/*.pyo
-**/*.pem
-**/*.key
-**/*.sqlite3
-**/*.dump
 **/.pytest_cache
 **/.pytest_cache/**
 **/.coverage
-!.coveragerc

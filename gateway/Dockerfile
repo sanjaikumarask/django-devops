@@ -2,7 +2,20 @@
 # Unprivileged non-root Nginx gateway (port 8080)
 # TLS terminates at AWS ALB in production; local runs HTTP.
 # =============================================================
-FROM nginxinc/nginx-unprivileged:1.25-alpine
+FROM nginxinc/nginx-unprivileged@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+
+USER root
+
+RUN apk del \
+        nginx-module-geoip \
+        nginx-module-image-filter \
+        nginx-module-njs \
+        nginx-module-xslt \
+    && apk add --no-cache --upgrade "nginx>=1.30.7-r0" \
+    && apk upgrade --no-cache
+
+USER 101
+
 
 COPY --chown=101:101 sites/default.conf /etc/nginx/conf.d/default.conf
 

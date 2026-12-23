@@ -1,0 +1,256 @@
+name: Ecommerce Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  static-analysis:
+    name: Shell Script Static Analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Validate Bash syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+            echo "$script: PASS"
+          done
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck -x -P SCRIPTDIR scripts/*.sh
+
+      - name: Check commit whitespace
+        run: |
+          git show --format= --check HEAD
+
+  secret-scan:
+    name: Gitleaks Secret Detection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    env:
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare security report directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/security-reports"
+
+      - name: Download Gitleaks image
+        run: |
+          docker pull "$GITLEAKS_IMAGE"
+
+      - name: Scan repository source
+        run: |
+          docker run --rm \
+            --network none \
+            --memory 512m \
+            --cpus 1 \
+            --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/source:ro" \
+            -v "$RUNNER_TEMP/security-reports:/reports" \
+            "$GITLEAKS_IMAGE" \
+            dir /source \
+            --redact=100 \
+            --report-format json \
+            --report-path /reports/gitleaks-source.json \
+            --exit-code 10
+
+      - name: Scan Git history
+        run: |
+          docker run --rm \
+            --network none \
+            --memory 512m \
+            --cpus 1 \
+            --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/source:ro" \
+            -v "$RUNNER_TEMP/security-reports:/reports" \
+            "$GITLEAKS_IMAGE" \
+            git /source \
+            --log-opts="--all" \
+            --redact=100 \
+            --report-format json \
+            --report-path /reports/gitleaks-history.json \
+            --exit-code 10
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-reports
+          path: ${{ runner.temp }}/security-reports/*.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  automated-tests:
+    name: Backend Tests and Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    needs:
+      - static-analysis
+      - secret-scan
+
+    steps:
+      - name: Configure CI environment
+        run: |
+          echo "DEVOPS_STATE_DIR=$RUNNER_TEMP/ecommerce-devops-ci" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify runner tools
+        run: |
+          docker --version
+          docker compose version
+          docker buildx version
+          python3 --version
+          free -h
+          df -h /
+
+      - name: Build and execute automated tests
+        run: |
+          DEVOPS_KEEP_RUNTIME_IMAGE=1 bash scripts/test.sh --build
+
+      - name: Publish quality gate summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["DEVOPS_STATE_DIR"])
+          reports = sorted(root.glob("test-runs/*/quality-summary.json"))
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
+              output.write("## Backend quality gate\n\n")
+
+              if not reports:
+                  output.write("Quality summary unavailable. Check job logs.\n")
+              else:
+                  data = json.loads(reports[-1].read_text())
+                  tests = data["tests"]
+
+                  output.write("| Metric | Result |\n")
+                  output.write("|---|---|\n")
+                  output.write(f"| Status | {data['status']} |\n")
+                  output.write(f"| Total tests | {tests['tests']} |\n")
+                  output.write(f"| Passed | {data['passed']} |\n")
+                  output.write(f"| Failures | {tests['failures']} |\n")
+                  output.write(f"| Errors | {tests['errors']} |\n")
+                  output.write(f"| Skipped | {tests['skipped']} |\n")
+                  output.write(f"| Coverage | {data['coverage_percent']}% |\n")
+                  output.write(f"| Minimum coverage | {data['minimum_coverage']}% |\n")
+
+                  output.write("\n### Quality gates\n\n")
+
+                  for name, result in data["quality_gates"].items():
+                      status = "PASS" if result else "FAIL"
+                      output.write(f"- {name}: {status}\n")
+          PY
+
+      - name: Upload automated test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/junit.xml
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/coverage.xml
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/quality-summary.json
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/quality-summary.txt
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/test-exit-code.txt
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/test-results.txt
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/runtime-build.log
+            ${{ env.DEVOPS_STATE_DIR }}/test-runs/*/test-build.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Build and validate release images
+        env:
+          RELEASE_TAG: ci-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -Eeuo pipefail
+
+          mapfile -t REPORTS < <(
+            find "$DEVOPS_STATE_DIR/test-runs" \
+              -mindepth 1 -maxdepth 1 -type d
+          )
+
+          test "${#REPORTS[@]}" -eq 1
+
+          bash scripts/build-release.sh \
+            "${REPORTS[0]}" "$RELEASE_TAG"
+
+      - name: Run release vulnerability security gate
+        run: |
+          set -Eeuo pipefail
+
+          mapfile -t MANIFESTS < <(
+            find "$DEVOPS_STATE_DIR/release-builds" \
+              -type f \
+              -name release-images.tsv
+          )
+
+          test "${#MANIFESTS[@]}" -eq 1
+          test "$(wc -l < "${MANIFESTS[0]}")" -eq 4
+
+          bash scripts/scan-release.sh \
+            "${MANIFESTS[0]}" \
+            "$DEVOPS_STATE_DIR/release-security"
+
+      - name: Upload vulnerability reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-security-reports
+          path: ${{ runner.temp }}/ecommerce-devops-ci/release-security/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload release build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-reports
+          path: ${{ runner.temp }}/ecommerce-devops-ci/release-builds/
+          retention-days: 7
+          if-no-files-found: warn

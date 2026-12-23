@@ -1,37 +1,53 @@
-# Node
-node_modules
-npm-debug.log
-yarn-error.log
-.pnpm-store
-.next
-dist
-build
-
-# Python
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-.env
-.env.*
-
-# Git
-.git
-.gitignore
-
-# OS
-.DS_Store
-
-
-
-
-
+# Default deny: include only required runtime source
 **
 !apps/
+!apps/**
 !core/
+!core/**
 !templates/
+!templates/**
 !manage.py
 !docker-entrypoint.sh
 !requirements.txt
-# Exclude tests from production image
-apps/**/tests/
+
+# Exclude test-only source
+**/tests
+**/tests/**
+**/tests.py
+**/test_*.py
+**/*_tests.py
+**/conftest.py
+core/settings_test.py
+
+# Sensitive files and local development artifacts
+**/.env
+**/.env.*
+**/.git
+**/.git/**
+**/.ssh
+**/.ssh/**
+**/.aws
+**/.aws/**
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa
+**/id_ed25519
+**/*.dump
+**/*.sqlite3
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/.terraform
+**/.terraform/**
+**/*.log
+**/.DS_Store
+**/__pycache__
+**/__pycache__/**
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/.pytest_cache/**
+**/.coverage

@@ -155,8 +155,37 @@ cleanup() {
     fi
 
     if [[ "$BUILD_MODE" == "--build" ]]; then
-        docker image rm "$TEST_IMAGE" "$BASE_IMAGE" \
+
+        docker image rm "$TEST_IMAGE" \
             >/dev/null 2>&1 || true
+
+        if [[ "$status" -eq 0 &&
+              "${DEVOPS_KEEP_RUNTIME_IMAGE:-0}" == "1" ]]; then
+
+            if docker image inspect "$BASE_IMAGE" \
+                --format '{{.Id}}' \
+                > "$REPORT_DIR/runtime-image-id.txt" &&
+                printf '%s\n' "$BASE_IMAGE" \
+                > "$REPORT_DIR/runtime-image-tag.txt"; then
+
+                log "Preserved validated runtime image: $BASE_IMAGE"
+
+            else
+                log "ERROR: Runtime image metadata unavailable" >&2
+                status=1
+            fi
+        fi
+
+        if [[ "$status" -ne 0 ||
+              "${DEVOPS_KEEP_RUNTIME_IMAGE:-0}" != "1" ]]; then
+
+            docker image rm "$BASE_IMAGE" \
+                >/dev/null 2>&1 || true
+
+            rm -f \
+                "$REPORT_DIR/runtime-image-id.txt" \
+                "$REPORT_DIR/runtime-image-tag.txt"
+        fi
     fi
 
     rm -f "$TEST_ENV_FILE"

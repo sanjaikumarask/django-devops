@@ -14,7 +14,20 @@ RUN npm run build
 # =============================================================
 # Stage 2: Serve with unprivileged non-root Nginx (port 8080)
 # =============================================================
-FROM nginxinc/nginx-unprivileged:1.25-alpine AS runtime
+FROM nginxinc/nginx-unprivileged@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runtime
+
+USER root
+
+RUN apk del \
+        nginx-module-geoip \
+        nginx-module-image-filter \
+        nginx-module-njs \
+        nginx-module-xslt \
+    && apk add --no-cache --upgrade "nginx>=1.30.7-r0" \
+    && apk upgrade --no-cache
+
+USER 101
+
 
 COPY --chown=101:101 nginx/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=101:101 /app/build /usr/share/nginx/html
