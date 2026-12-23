@@ -120,6 +120,9 @@ jobs:
           if-no-files-found: warn
 
   automated-tests:
+    permissions:
+      contents: read
+      id-token: write
     name: Backend Tests and Coverage
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -255,5 +258,45 @@ jobs:
         with:
           name: release-build-reports
           path: ${{ runner.temp }}/ecommerce-devops-ci/release-builds/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Authenticate AWS for release publishing
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: ecommerce-release-${{ github.run_id }}
+          role-duration-seconds: 1800
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+
+      - name: Publish verified images to ECR
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          set -Eeuo pipefail
+
+          mapfile -t MANIFESTS < <(
+            find "$DEVOPS_STATE_DIR/release-builds" -name release-images.tsv
+          )
+
+          mapfile -t SECURITY_REPORTS < <(
+            find "$DEVOPS_STATE_DIR/release-security" -name security-summary.json
+          )
+
+          test "${#MANIFESTS[@]}" -eq 1
+          test "${#SECURITY_REPORTS[@]}" -eq 1
+
+          bash scripts/publish-ecr.sh "${MANIFESTS[0]}" "${SECURITY_REPORTS[0]}" "$DEVOPS_STATE_DIR/ecr-release"
+
+      - name: Upload ECR publishing reports
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ecr-release-reports
+          path: ${{ runner.temp }}/ecommerce-devops-ci/ecr-release/
           retention-days: 7
           if-no-files-found: warn
