@@ -90,3 +90,9 @@ backend/products/
 /security-reports/
 /database-backups/
 /rollback-drills/
+
+# Terraform
+infra/.terraform/
+*.tfstate*
+*.tfvars
+tfplan

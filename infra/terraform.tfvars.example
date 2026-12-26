@@ -1,0 +1,3 @@
+region      = "ap-south-1"
+image_uri   = "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/ecommerce-backend:TAG"
+alarm_email = "you@example.com"

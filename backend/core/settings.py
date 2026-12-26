@@ -239,6 +239,7 @@ LOGOUT_REDIRECT_URL = "/"
 # MIDDLEWARE (ORDER MATTERS)
 # ===================================================
 MIDDLEWARE = [
+    "core.health_middleware.HealthCheckMiddleware",  # ALB checks use the task IP as Host
     "corsheaders.middleware.CorsMiddleware",  # MUST BE FIRST
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -291,12 +292,13 @@ TEMPLATES = [
 # ===================================================
 # CHANNELS / REDIS
 # ===================================================
-REDIS_URL = "redis://redis:6379/0"
+REDIS_HOST = config("REDIS_HOST", default="redis")
+REDIS_URL = f"redis://{REDIS_HOST}:6379/0"
 
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {"hosts": [("redis", 6379)]},
+        "CONFIG": {"hosts": [(REDIS_HOST, 6379)]},
     }
 }
 
@@ -500,8 +502,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 PUBLIC_BASE_URL = "http://192.169.1.137:8000"
 
-CELERY_BROKER_URL = "redis://redis:6379/0"
-CELERY_RESULT_BACKEND = "redis://redis:6379/1"
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:6379/1"
 
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
