@@ -1,0 +1,10 @@
+# image cve package expires. Accepted while no Debian 13 fix is installable.
+ecommerce-backend CVE-2026-151128 perl 2027-01-09
+ecommerce-backend CVE-2026-151129 perl 2027-01-09
+ecommerce-backend CVE-2026-148636 perl 2027-01-09
+ecommerce-backend CVE-2026-78408 util-linux 2027-01-09
+ecommerce-backend CVE-2026-78409 util-linux 2027-01-09
+ecommerce-backend CVE-2026-78410 util-linux 2027-01-09
+ecommerce-backend CVE-2026-76642 util-linux 2027-01-09
+ecommerce-backend CVE-2026-107161 cyrus-sasl2 2027-01-09
+ecommerce-backend CVE-2026-159452 sqlite3 2027-01-09
