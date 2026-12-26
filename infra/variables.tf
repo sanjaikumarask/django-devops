@@ -14,7 +14,7 @@ variable "alarm_email" {
 
 variable "github_repo" {
   type    = string
-  default = "sanjaikumarask/django-devops"
+  default = "sanjaikumarask@157476312/django-devops@1506897491"
 }
 
 variable "name" {
