@@ -142,7 +142,26 @@ for row in rows:
             require(counts.get(severity, 0) == observed.get(severity, 0), f'Incomplete scan findings: {severity}')
         critical = counts.get('CRITICAL', 0)
         high = counts.get('HIGH', 0)
-        passed = critical == 0 and high == 0
+        from datetime import date
+        rules = Path('security/ecr-exceptions.tsv')
+        accepted = set()
+        if rules.exists():
+            for line in rules.read_text().splitlines():
+                if not line.strip() or line.startswith('#'):
+                    continue
+                image, cve, package, expires = line.split()
+                if date.today() <= date.fromisoformat(expires):
+                    accepted.add((image, cve, package))
+        blocking = []
+        waived = []
+        for entry in entries:
+            if entry['severity'] not in {'CRITICAL', 'HIGH'}:
+                continue
+            package = next((a['value'] for a in entry.get('attributes', []) if a['key'] == 'package_name'), '')
+            key = (repo, entry.get('name'), package)
+            (waived if key in accepted else blocking).append(entry.get('name'))
+        result['waived'] = waived
+        passed = not blocking
         result.update({'scan_status': status, 'severity_counts': counts, 'critical': critical, 'high': high, 'status': 'PASS' if passed else 'FAIL'})
     except Exception as exc:
         result['error'] = str(exc)
